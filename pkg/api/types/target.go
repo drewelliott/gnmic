@@ -144,6 +144,7 @@ type TargetConfig struct {
 	GRPCStaticConnWindowSize   *int              `mapstructure:"grpc-static-conn-window-size,omitempty" yaml:"grpc-static-conn-window-size,omitempty" json:"grpc-static-conn-window-size,omitempty"`
 	GRPCStaticStreamWindowSize *int              `mapstructure:"grpc-static-stream-window-size,omitempty" yaml:"grpc-static-stream-window-size,omitempty" json:"grpc-static-stream-window-size,omitempty"`
 	RetryTimer                 time.Duration     `mapstructure:"retry-timer,omitempty" yaml:"retry-timer,omitempty" json:"retry-timer,omitempty"`
+	SubscribeStagger           time.Duration     `mapstructure:"subscribe-stagger,omitempty" yaml:"subscribe-stagger,omitempty" json:"subscribe-stagger,omitempty"`
 	TLSMinVersion              string            `mapstructure:"tls-min-version,omitempty" yaml:"tls-min-version,omitempty" json:"tls-min-version,omitempty"`
 	TLSMaxVersion              string            `mapstructure:"tls-max-version,omitempty" yaml:"tls-max-version,omitempty" json:"tls-max-version,omitempty"`
 	TLSVersion                 string            `mapstructure:"tls-version,omitempty" yaml:"tls-version,omitempty" json:"tls-version,omitempty"`
@@ -252,6 +253,7 @@ func (tc *TargetConfig) DeepCopy() *TargetConfig {
 		GRPCStaticConnWindowSize:   clonePtr(tc.GRPCStaticConnWindowSize),
 		GRPCStaticStreamWindowSize: clonePtr(tc.GRPCStaticStreamWindowSize),
 		RetryTimer:                 tc.RetryTimer,
+		SubscribeStagger:           tc.SubscribeStagger,
 		TLSMinVersion:              tc.TLSMinVersion,
 		TLSMaxVersion:              tc.TLSMaxVersion,
 		TLSVersion:                 tc.TLSVersion,
@@ -581,6 +583,7 @@ func (tc *TargetConfig) Equal(other *TargetConfig) bool {
 		slices.Equal(tc.Outputs, other.Outputs) &&
 		tc.BufferSize == other.BufferSize &&
 		tc.RetryTimer == other.RetryTimer &&
+		tc.SubscribeStagger == other.SubscribeStagger &&
 		tc.TLSMinVersion == other.TLSMinVersion &&
 		tc.TLSMaxVersion == other.TLSMaxVersion &&
 		tc.TLSVersion == other.TLSVersion &&

@@ -44,6 +44,9 @@ SUBSC_NODELAY:
 	case <-ctx.Done():
 		return
 	default:
+		if t.waitSubscribeSlot(ctx) != nil {
+			return
+		}
 		nctx, cancel = context.WithCancel(ctx)
 		nctx = t.appendRequestMetadata(nctx)
 		subscribeClient, err = t.Client.Subscribe(nctx, t.callOpts()...)
@@ -205,6 +208,9 @@ func (t *Target) SubscribeChan(ctx context.Context, req *gnmi.SubscribeRequest, 
 // context owned by ownerID.
 func (t *Target) attemptSubscription(ctx context.Context, ownerID uint64, req *gnmi.SubscribeRequest,
 	subscriptionName string, responseCh chan *SubscribeResponse, errCh chan *TargetError) bool {
+	if t.waitSubscribeSlot(ctx) != nil {
+		return false
+	}
 	// create child context for this attempt
 	nctx, cancel := context.WithCancel(ctx)
 	defer cancel()
@@ -425,6 +431,9 @@ func (t *Target) SubscribeStreamChan(ctx context.Context, req *gnmi.SubscribeReq
 		case <-ctx.Done():
 			return
 		default:
+			if t.waitSubscribeSlot(ctx) != nil {
+				return
+			}
 			nctx, cancel = context.WithCancel(ctx)
 			defer cancel()
 			nctx = t.appendRequestMetadata(nctx)
@@ -472,6 +481,10 @@ func (t *Target) SubscribeOnceChan(ctx context.Context, req *gnmi.SubscribeReque
 	responseCh := make(chan *gnmi.SubscribeResponse)
 	errCh := make(chan error)
 	go func() {
+		if err := t.waitSubscribeSlot(ctx); err != nil {
+			errCh <- err
+			return
+		}
 		nctx, cancel := context.WithCancel(ctx)
 		defer cancel()
 

@@ -277,6 +277,13 @@ targets:
     buffer-size:
     # target retry period
     retry-timer:
+    # minimum interval between two Subscribe RPCs opened on this target,
+    # including retries. When a target has several subscriptions, they are
+    # sent this far apart instead of all at once.
+    # Use it for servers that reject concurrent Subscribe RPCs on one
+    # session (for example some Junos releases return UNAUTHENTICATED).
+    # Defaults to 0 (disabled).
+    subscribe-stagger:
     # list of tags, relevant when clustering is enabled.
     tags:
     # a mapping of static tags to add to all events from this target.
