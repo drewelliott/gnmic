@@ -16,6 +16,7 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/jhump/protoreflect/desc"
@@ -56,6 +57,10 @@ type Target struct {
 	// subscription name to the SubscribeChan call owning its entries
 	subscribeOwners map[string]uint64
 	subscribeSeq    uint64
+
+	// serializes Subscribe RPC starts when Config.SubscribeStagger is set
+	staggerMu       sync.Mutex
+	lastSubscribeAt time.Time
 
 	pollChan           chan string // subscription name to be polled
 	subscribeResponses chan *SubscribeResponse
